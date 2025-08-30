@@ -1,0 +1,26 @@
+<%- include("partials/header", { title: "My Cart" }) %>
+  <div class="main-content">
+    <h2>My Cart</h2>
+    
+    <% if(cart.length > 0) { %>
+      <div class="cart-summary">
+        <strong>Total Items: <%= cart.length %></strong>
+      </div>
+    <% } %>
+    
+    <ul>
+      <% if(cart.length > 0) { %>
+        <% cart.forEach(item => { %>
+          <li class="product-item">
+            <div class="product-info">
+              <strong><%= item.name %></strong> - $<%= item.price %>
+            </div>
+          </li>
+        <% }) %>
+      <% } else { %>
+        <li>No items in cart.</li>
+      <% } %>
+    </ul>
+  </div>
+</body>
+</html>

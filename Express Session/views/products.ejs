@@ -1,0 +1,26 @@
+<%- include("partials/header", { title: "Products" }) %>
+  <div class="main-content">
+    <div class="welcome-message">
+      <h2>Welcome, <%= user.name %>!</h2>
+    </div>
+    
+    <h3>Available Products</h3>
+    <ul>
+      <% products.forEach(product => { %>
+        <li class="product-item">
+          <div class="product-info">
+            <strong><%= product.name %></strong> - $<%= product.price %>
+          </div>
+          <div class="product-actions">
+            <form action="/addcart" method="POST" style="display:inline;">
+              <input type="hidden" name="name" value="<%= product.name %>">
+              <input type="hidden" name="price" value="<%= product.price %>">
+              <button type="submit">Add to Cart</button>
+            </form>
+          </div>
+        </li>
+      <% }) %>
+    </ul>
+  </div>
+</body>
+</html>

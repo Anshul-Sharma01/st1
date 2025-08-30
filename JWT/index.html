@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JWT Authentication</title>
+</head>
+<body>
+    <h1>JWT Authentication System</h1>
+    
+    <div id="loginSection">
+        <h2>Login</h2>
+        <form id="loginForm">
+            <label for="username">Username:</label><br>
+            <input type="text" id="username" name="username" required><br><br>
+            
+            <label for="password">Password:</label><br>
+            <input type="password" id="password" name="password" required><br><br>
+            
+            <button type="submit">Login</button>
+        </form>
+        <div id="loginMessage"></div>
+    </div>
+    
+    <div id="dashboardSection" style="display: none;">
+        <h2>Dashboard</h2>
+        <div id="dashboardContent"></div>
+        <button onclick="logout()">Logout</button>
+    </div>
+    
+    <script>
+        let currentToken = '';
+        
+        window.onload = function() {
+            const savedToken = localStorage.getItem('jwt_token');
+            if (savedToken) {
+                currentToken = savedToken;
+                showDashboard();
+                fetchDashboard();
+            }
+        };
+        
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            fetch('/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ username, password })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.token) {
+                    currentToken = data.token;
+                    localStorage.setItem('jwt_token', data.token);
+                    document.getElementById('loginMessage').innerHTML = 'Login successful!';
+                    document.getElementById('loginMessage').style.color = 'green';
+                    
+                    setTimeout(() => {
+                        showDashboard();
+                        fetchDashboard();
+                    }, 1000);
+                } else {
+                    document.getElementById('loginMessage').innerHTML = 'Login failed: ' + (data.error || 'Unknown error');
+                    document.getElementById('loginMessage').style.color = 'red';
+                }
+            })
+            .catch(error => {
+                document.getElementById('loginMessage').innerHTML = 'Error: ' + error.message;
+                document.getElementById('loginMessage').style.color = 'red';
+            });
+        });
+        
+        function showDashboard() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('dashboardSection').style.display = 'block';
+        }
+        
+        function fetchDashboard() {
+            fetch('/dashboard', {
+                method: 'GET',
+                headers: {
+                    'Authorization': 'Bearer ' + currentToken
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.text();
+                } else {
+                    throw new Error('Failed to fetch dashboard');
+                }
+            })
+            .then(data => {
+                document.getElementById('dashboardContent').innerHTML = data;
+            })
+            .catch(error => {
+                document.getElementById('dashboardContent').innerHTML = 'Error accessing dashboard: ' + error.message;
+                logout();
+            });
+        }
+        
+        function logout() {
+            currentToken = '';
+            localStorage.removeItem('jwt_token');
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('dashboardSection').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('loginMessage').innerHTML = '';
+        }
+    </script>
+</body>
+</html>
